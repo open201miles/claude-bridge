@@ -1,0 +1,84 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-bridge"
+version = "0.2.0"
+description = "Reusable, BACH-independent primitives for driving the Claude Code CLI headlessly: persistent-session subprocess wrapper, cross-host SQLite mutex, challenge/response gate, and named permission profiles."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md"]
+authors = [{ name = "Lukas Geiger", email = "lukisch@users.noreply.github.com" }]
+dependencies = []
+keywords = [
+    "claude-code",
+    "cli-driver",
+    "headless",
+    "subprocess",
+    "mutex",
+    "session-torch",
+    "permission-profiles",
+    "security-gate",
+    "open201miles",
+    "mile201",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff==0.15.18",
+    "mypy==1.18.2",
+]
+
+[project.scripts]
+claude-bridge = "claude_bridge.cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/open201miles/claude-bridge"
+"Documentation" = "https://github.com/open201miles/claude-bridge#readme"
+"Repository" = "https://github.com/open201miles/claude-bridge"
+"Issues" = "https://github.com/open201miles/claude-bridge/issues"
+"Changelog" = "https://github.com/open201miles/claude-bridge/blob/main/CHANGELOG.md"
+"Security" = "https://github.com/open201miles/claude-bridge/blob/main/SECURITY.md"
+"Third-Party Licenses" = "https://github.com/open201miles/claude-bridge/blob/main/THIRD_PARTY_LICENSES.md"
+"Notice" = "https://github.com/open201miles/claude-bridge/blob/main/NOTICE"
+"Skill" = "https://github.com/open201miles/claude-bridge/blob/main/SKILL.md"
+"Parent Organization" = "https://github.com/open201miles"
+"LLM Ready" = "https://github.com/open201miles/claude-bridge/blob/main/llms.txt"
+
+[tool.setuptools.packages.find]
+include = ["claude_bridge*"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -v --basetemp=.pytest_temp"
+pythonpath = "."
+testpaths = ["tests"]
+norecursedirs = [".git", ".pytest_cache", "__pycache__", "build", "dist", ".venv", "venv", "_archive", ".pytest_temp", ".pytest_tmp*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+exclude = [".pytest_temp", ".pytest_tmp*", "_archive", "build", "dist"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["claude_bridge/cli.py", "claude_bridge/permissions.py", "tests/typing/public_api.py"]
+strict = true
+show_error_codes = true
+warn_unreachable = true
+# Analyze imported signatures without expanding this baseline to their bodies.
+follow_imports = "silent"

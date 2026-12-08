@@ -1,0 +1,74 @@
+claude-bridge
+=============
+
+Copyright (c) 2026 Lukas Geiger (c/o open201miles)
+Licensed under the MIT License. See LICENSE for the full license text.
+
+This NOTICE file is provided for informational and attribution purposes
+alongside the license and must be preserved in redistributions of the
+source code and in substantial portions of the software.
+
+--------------------------------------------------------------------
+1. Purpose & Architecture
+--------------------------------------------------------------------
+
+claude-bridge provides reusable, BACH-independent Python primitives for
+driving the Claude Code CLI headlessly from a host application: a persistent-
+session subprocess wrapper (ClaudeCliSession) with inactivity-timeout streaming
+and automatic rate-limit model fallback, a cross-host SQLite mutex (SessionTorch),
+an OS-level process singleton with restart-loop protection (ProcessLock,
+RestartCooldown), a challenge/response gate for low-friction auth on open
+channels (SecurityChallenge), and named Claude Code permission profiles
+(PermissionProfileStore).
+
+The package is explicitly designed with the following invariants:
+  * Local-First Architecture (INV-LOCAL-01): 100% offline coordination; zero
+    egress telemetry.
+  * Headless Subprocess Streaming (INV-HEADLESS-02): Non-blocking stdout/stderr
+    reading with inactivity timer and sonnet fallback.
+  * Cross-Host Mutex (INV-TORCH-03): Atomic SQLite lock acquisition with lease
+    expiration & heartbeat tracking across shared filesystems.
+  * Process Singleton (INV-SINGLE-04): OS file lock with sidecar PID preventing
+    byte-range collisions on Windows and POSIX.
+  * Auth Challenge Gate (INV-AUTH-05): Time-limited challenge-response with
+    fuzzy matching and 3-attempt brute-force lockout.
+  * Permission Profiles (INV-PROFILE-06): Atomic settings.json update with
+    rollback backup (.bak).
+  * Fail-Closed Teardown (INV-FAILCLOSED-07): Subprocess errors trigger clean
+    teardown without leaving orphaned processes.
+  * Cross-Platform Parity (INV-PLATFORM-08): Dual msvcrt (Windows) and fcntl
+    (POSIX) implementations with identical semantics.
+  * Cloud-Sync Safe Locks (INV-SYNC-09): Sidecar PID decoupled from locked
+    database for cloud sync safety (shared folders, Syncthing).
+  * Coordinated Disclosure SLA (INV-SLA-10): Documented 48-hour security
+    response and 5-day triage commitment.
+
+--------------------------------------------------------------------
+2. Statutory Disclaimer / Haftung (§ 521 BGB)
+--------------------------------------------------------------------
+
+claude-bridge is distributed free of charge as open-source software
+(unentgeltliche Bereitstellung / Schenkung gem. §§ 516 ff. BGB).
+
+Under German law (§ 521 BGB) and the terms of the MIT License, liability
+is limited to intent (Vorsatz) and gross negligence (grobe Fahrlässigkeit).
+Liability for damages to life, body, or health remains governed by
+mandatory statutory provisions.
+
+USE AT YOUR OWN RISK. No warranty, no maintenance guarantee, and no
+fitness-for-purpose assumed.
+
+--------------------------------------------------------------------
+3. Third-Party Components & Dependencies
+--------------------------------------------------------------------
+
+claude-bridge relies exclusively on the Python Standard Library:
+  * Python Standard Library (argparse, ast, asyncio, dataclasses, datetime,
+    fcntl, json, logging, msvcrt, os, pathlib, platform, re, secrets,
+    shutil, signal, sqlite3, string, subprocess, sys, tempfile, threading,
+    time, urllib, etc.): Python Software Foundation License version 2.0 (PSF-2.0).
+  * 0 external third-party pip runtime dependencies.
+  * Unprivileged user-space runtime (RunAsInvoker); no root/administrator
+    elevation required.
+
+See THIRD_PARTY_LICENSES.md for detailed inventory.

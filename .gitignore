@@ -1,0 +1,31 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+dist/
+build/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.env
+config.local.json
+_archive/
+.pytest_temp/
+.pytest_tmp*/
+
+# Multi-Host Cloud-Sync Conflict Files
+*conflicted copy*
+* (Kopie)*
+
+# Canonical Lock System Guards
+LOCK
+LOCK.*
+LOCK*.txt
+LOCK.user.*
+LOCK.until.*
+LOCK.condition.*
+LOCK.permissions.json
+.automation-lock

@@ -1,0 +1,78 @@
+# claude-bridge - headless Claude Code CLI driver, session mutex, permission profiles
+
+> claude-bridge provides reusable, BACH-independent Python primitives for driving the Claude Code CLI headlessly from a host application: a persistent-session subprocess wrapper (`ClaudeCliSession`) with inactivity-timeout streaming and automatic rate-limit model fallback, a cross-host SQLite mutex (`SessionTorch`), an OS-level process singleton with restart-loop protection (`ProcessLock`, `RestartCooldown`), a challenge/response gate for low-friction auth on channels without native login (`SecurityChallenge`), and named Claude Code permission profiles with activate/deactivate/backup (`PermissionProfileStore`). Extracted from BACH's Claude Bridge service; Telegram polling, BACH prompt-building, and BACH database coupling are explicitly out of scope -- see README for the extraction boundary.
+
+Part of the open201miles ecosystem. Python 3.10+, MIT license, 100% local-first, zero-egress coordination primitives.
+
+## Version & Status
+- Version: 0.2.0
+- Last-checked: 2026-12-08
+- Status: Active / Clean & CI Hardened
+- Governance: open201miles ecosystem
+
+## Docs
+
+- [README.md](https://github.com/open201miles/claude-bridge/blob/main/README.md): 18-point quick navigation, architecture topology, personas, comparative matrix, invariants.
+- [README_de.md](https://github.com/open201miles/claude-bridge/blob/main/README_de.md): Vollständige deutsche Lokalisierung inklusive § 521 BGB Haftungshinweis.
+- [SKILL.md](https://github.com/open201miles/claude-bridge/blob/main/SKILL.md): Agent usage guide, CLI/API entry points, invariants, and verification commands.
+- [NOTICE](https://github.com/open201miles/claude-bridge/blob/main/NOTICE): Canonical open-source attribution, author, invariants, § 521 BGB disclaimer.
+- [CHANGELOG.md](https://github.com/open201miles/claude-bridge/blob/main/CHANGELOG.md): Project version history.
+- [SECURITY.md](https://github.com/open201miles/claude-bridge/blob/main/SECURITY.md): Vulnerability reporting, 48h Response SLA, 5-Day Triage.
+- [THIRD_PARTY_LICENSES.md](https://github.com/open201miles/claude-bridge/blob/main/THIRD_PARTY_LICENSES.md): Zero external runtime dependencies, PSF-2.0, RunAsInvoker.
+- [LICENSE](https://github.com/open201miles/claude-bridge/blob/main/LICENSE): MIT license text.
+
+## Usage & Commands
+
+```bash
+pip install -e ".[dev]"
+claude-bridge doctor                 # can a claude binary be found?
+claude-bridge chat "hello"           # send one prompt, print the reply
+claude-bridge torch status           # who currently holds the session mutex?
+claude-bridge permissions list       # named allow/deny profiles
+```
+
+```python
+from claude_bridge import ClaudeCliSession, SessionTorch, SecurityChallenge, PermissionProfileStore
+
+session = ClaudeCliSession(cwd=".", model="sonnet", permission_mode="restricted")
+result = session.run("hello")       # ChatResult(ok, text, exit_code, duration_seconds, ...)
+result2 = session.run("and then?", use_continue=True)  # same CLI-managed session
+```
+
+## Extraction Boundary (what is and is not ported from BACH)
+
+**In scope (ported, generalized):** `cli_session.py` (from `bridge_daemon.py::run_claude_chat`), `torch.py` (from `fackel.py`), `singleton.py` (from the lock section of `bridge_daemon.py`), `security.py` (from `security.py`, already self-contained), `permissions.py` (from `hub/claude_permissions.py`, storage generalized from a BACH SQLite table to a local JSON file).
+
+**Out of scope (stays in BACH):** Telegram/messaging polling and dispatch, BACH prompt-building (SKILL.md/persona/task/memory context), BACH database coupling (`tasks`, `memory_working`, `connector_messages`, `session_context`, `claude_bridge_workers`, `secrets`, `connections`), worker sandboxing tied to BACH task semantics, `bridge_tray.py` (Windows systray GUI), `setup_wizard.py` (interactive onboarding), `skill_loader.py` (BACH persona loader).
+
+## Related Projects (open201miles family)
+
+- [201miles-voice-io](https://github.com/open201miles/201miles-voice-io): Sibling BACH extraction (Voice Service -> local-first speech I/O), same provenance pattern.
+- [201miles-chat](https://github.com/open201miles/201miles-chat): BACH-free chat runtime library (model backends, tool-use loop, session store) -- a natural consumer of `ClaudeCliSession`.
+- [assistant-core](https://github.com/open201miles/assistant-core): Neutral domain core for message queueing, order worker lifecycle, and zero-egress SQLite storage.
+- [companion-for-agy](https://github.com/dev-bricks/companion-for-agy): Equivalent-purpose wrapper for the agy/Gemini CLI (ConPTY-based instead of stdin/stdout).
+- [open201miles](https://github.com/open201miles): Umbrella ecosystem for transparent, composable, local-first developer tools.
+
+## Target Personas
+
+- **[PERSONA-01] Desktop Assistant & Agent Architects:** Wiring messaging channels (Telegram, Matrix, Slack, SMS) to persistent headless Claude Code CLI sessions without brittle custom subprocess plumbing.
+- **[PERSONA-02] Privacy & Security Engineers / Enterprise SecOps:** Requiring zero telemetry egress, unprivileged user-space execution (`RunAsInvoker`), and challenge/response authentication gating.
+- **[PERSONA-03] Multi-Host Swarm Orchestrators:** Operating agent fleets across multiple machines requiring atomic SQLite cross-host mutex leases (`SessionTorch`) with automatic takeover timeouts.
+- **[PERSONA-04] Agent Governance Administrators:** Managing granular Claude Code permission profiles (allow/deny tool lists) with atomic backups and safe rollback.
+
+## Search Phrases
+
+```
+claude-bridge headless Claude Code CLI Python wrapper
+Claude Code --continue persistent session subprocess
+cross-host SQLite mutex session torch multi-machine lock
+Claude Code permission profile allow deny activate backup
+BACH Claude Bridge extraction open201miles
+challenge response gate math codeword brute-force lockout Python
+claude -p stdin prompt inactivity timeout streaming
+open201miles composable agent primitives
+```
+
+## Disambiguation
+
+claude-bridge is an independent open-source Python library developed under open201miles. It is not an official Anthropic product, not a browser extension, and not affiliated with Anthropic PBC. It wraps the official `claude` CLI as an unprivileged subprocess.
