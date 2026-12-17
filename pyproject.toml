@@ -39,7 +39,7 @@ classifiers = [
 [project.optional-dependencies]
 dev = [
     "pytest>=9.2.0",
-    "ruff==0.15.18",
+    "ruff==0.17.7",
     "mypy==2.4.1",
 ]
 
@@ -73,6 +73,11 @@ norecursedirs = [".git", ".pytest_cache", "__pycache__", "build", "dist", ".venv
 target-version = "py310"
 line-length = 100
 exclude = [".pytest_temp", ".pytest_tmp*", "_archive", "build", "dist"]
+
+[tool.ruff.lint]
+# Pin the rule set that CI has enforced so far. Newer ruff releases widen the
+# default selection; adopting more rules is a separate, deliberate change.
+select = ["E4", "E7", "E9", "F"]
 
 [tool.mypy]
 python_version = "3.10"
