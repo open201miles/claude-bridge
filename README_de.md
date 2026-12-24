@@ -9,13 +9,10 @@
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-informational?style=flat-square&logo=python)](https://www.python.org/)
 [![Multi-OS](https://img.shields.io/badge/OS-Linux%20%7C%20Windows%20%7C%20macOS-informational?style=flat-square)](https://github.com/open201miles/claude-bridge)
 [![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/LICENSE)
-[![Datenschutz](https://img.shields.io/badge/Datenschutz-100%25%20Local--First%20%7C%20Zero--Egress-success?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/THIRD_PARTY_LICENSES.md)
 [![Ausführung](https://img.shields.io/badge/Ausf%C3%BChrung-RunAsInvoker%20(Unprivilegiert)-brightgreen?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/THIRD_PARTY_LICENSES.md)
-[![Sicherheits-SLA](https://img.shields.io/badge/Sicherheits--SLA-48h%20Antwort%20%7C%205d%20Triage-blue?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/SECURITY.md)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
 [![Organisation](https://img.shields.io/badge/Org-open201miles-purple?style=flat-square)](https://github.com/open201miles)
 [![LLM-Kontext](https://img.shields.io/badge/LLM-llms.txt%20Bereit-orange?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/llms.txt)
-[![Letzte Prüfung](https://img.shields.io/badge/Gepr%C3%BCft-2026--12--08-informational?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/CHANGELOG.md)
 
 > Wiederverwendbare, von BACH unabhängige Python-Primitive zur headless Steuerung der [Claude Code](https://claude.com/product/claude-code) CLI aus Host-Anwendungen: ein Subprozess-Wrapper für persistente Sessions mit adaptivem Streaming und Modell-Fallback, ein Multi-Host SQLite-Mutex (`SessionTorch`), ein Prozess-Singleton auf Betriebssystemebene mit Neustart-Schutz (`ProcessLock`, `RestartCooldown`), ein leichtgewichtiges Challenge-Response-Gate für offene Kanäle (`SecurityChallenge`) und benannte Berechtigungsprofile mit sicherem Rollback (`PermissionProfileStore`).
 
@@ -31,7 +28,7 @@
 3. [Kernfunktionen & Architekturmerkmale](#kernfunktionen-und-architekturmerkmale)
 4. [Systemarchitektur-Topologie](#systemarchitektur-topologie)
 5. [Ausführungs- und Mutex-Ablauf](#ausfuehrungs-und-mutex-ablauf)
-6. [Vergleichsmatrix gegenüber Alternativen](#vergleichsmatrix)
+6. [Eigenschaften im Überblick](#vergleichsmatrix)
 7. [Installation & Voraussetzungen](#installation-und-voraussetzungen)
 8. [Schnellstart & CLI-Nutzung](#schnellstart-und-cli-nutzung)
 9. [Cross-Host Mutex (`SessionTorch`)](#cross-host-mutex-sessiontorch)
@@ -168,22 +165,20 @@ sequenceDiagram
 ---
 
 <a id="vergleichsmatrix"></a>
-## Vergleichsmatrix gegenüber Alternativen
+## Eigenschaften im Überblick
 
-Die architektonischen Unterschiede zwischen `claude-bridge` und alternativen Ansätzen:
-
-| Dimension / Invariante | `claude-bridge` | Ad-hoc `subprocess.Popen` | LangChain / CrewAI | Supervisord / PM2 | Pexpect / Tmux |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Keine externen Abhängigkeiten (`INV-LOCAL-01`)** | **JA (0 Deps)** | JA (0 Deps) | NEIN (150+ Deps) | NEIN (Externes Tool) | NEIN (Native TTY-Bindung) |
-| **Inaktivitäts-Streaming (`INV-HEADLESS-02`)** | **JA (Adaptiv)** | NEIN (Buffer-Deadlocks) | NEIN (Nur Batch-Antworten) | NEIN (Nur Log-Capture) | TEILWEISE (Brüchige Regex) |
-| **Automatischer Fallback (`INV-HEADLESS-02`)** | **JA (Sonnet/Opus)** | NEIN (Absturz) | TEILWEISE (Retry-Loop) | NEIN (Restart-Schleife) | NEIN (Terminal-Exit) |
-| **Cross-Host Mutex (`INV-TORCH-03`)** | **JA (`SessionTorch`)** | NEIN (Keine) | NEIN (Keine) | NEIN (Nur Einzelsystem) | NEIN (Nur Einzelsystem) |
-| **Prozess-Singleton (`INV-SINGLE-04`)** | **JA (`ProcessLock`)** | NEIN (Race Conditions) | NEIN (Keine) | JA (Nur Prozessebene) | TEILWEISE (Socket-basiert) |
-| **Neustart-Schleifenschutz (`INV-SINGLE-04`)** | **JA (Exponentiell)** | NEIN (Endlosschleife) | NEIN (Restart-Storm) | TEILWEISE (Statischer Delay) | NEIN (Keine) |
-| **Challenge-Gate (`INV-AUTH-05`)** | **JA (`SecurityChallenge`)**| NEIN (Keine) | NEIN (Externe Auth) | NEIN (Keine) | NEIN (Keine) |
-| **Berechtigungsprofile (`INV-PROFILE-06`)**| **JA (Reversibel mit `.bak`)**| NEIN (Manuell) | NEIN (Generisches RBAC) | NEIN (Keine) | NEIN (Keine) |
-| **Plattformübergreifend (`INV-PLATFORM-08`)**| **JA (Win/Lin/Mac)** | TEILWEISE (Pipe-Differenzen)| JA (Virtuell) | NEIN (Nur POSIX) | NEIN (Nur POSIX) |
-| **Verbindliches Sicherheits-SLA (`INV-SLA-10`)** | **JA (48h / 5d SLA)**| NEIN (Unbetreut) | TEILWEISE (Hersteller) | NEIN (Community Best-Effort)| NEIN (Community) |
+| Dimension / Invariante | `claude-bridge` |
+| :--- | :---: |
+| **Keine externen Abhängigkeiten (`INV-LOCAL-01`)** | **JA (0 Deps)** |
+| **Inaktivitäts-Streaming (`INV-HEADLESS-02`)** | **JA (Adaptiv)** |
+| **Automatischer Fallback (`INV-HEADLESS-02`)** | **JA (Sonnet/Opus)** |
+| **Cross-Host Mutex (`INV-TORCH-03`)** | **JA (`SessionTorch`)** |
+| **Prozess-Singleton (`INV-SINGLE-04`)** | **JA (`ProcessLock`)** |
+| **Neustart-Schleifenschutz (`INV-SINGLE-04`)** | **JA (Exponentiell)** |
+| **Challenge-Gate (`INV-AUTH-05`)** | **JA (`SecurityChallenge`)**|
+| **Berechtigungsprofile (`INV-PROFILE-06`)**| **JA (Reversibel mit `.bak`)**|
+| **Plattformübergreifend (`INV-PLATFORM-08`)**| **JA (Win/Lin/Mac)** |
+| **Angestrebtes Sicherheits-SLA (`INV-SLA-10`)** | **JA (48h / 5d SLA)**|
 
 ---
 

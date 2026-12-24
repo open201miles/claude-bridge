@@ -9,7 +9,6 @@
 [![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-informational?style=flat-square&logo=python)](https://www.python.org/)
 [![Multi-OS](https://img.shields.io/badge/OS-Linux%20%7C%20Windows%20%7C%20macOS-informational?style=flat-square)](https://github.com/open201miles/claude-bridge)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/LICENSE)
-[![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local--First%20%7C%20Zero--Egress-success?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/THIRD_PARTY_LICENSES.md)
 [![Execution](https://img.shields.io/badge/Execution-RunAsInvoker%20(Unprivileged)-brightgreen?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/THIRD_PARTY_LICENSES.md)
 [![Security SLA](https://img.shields.io/badge/Security-48h%20Response%20%7C%205d%20Triage-blue?style=flat-square)](https://github.com/open201miles/claude-bridge/blob/main/SECURITY.md)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
@@ -31,7 +30,7 @@
 3. [Key Capabilities & Architecture Highlights](#key-capabilities)
 4. [System Architecture Topology](#system-topology)
 5. [Headless Execution & Mutex Lifecycle](#sequence-flow)
-6. [Comparative Matrix vs. Alternatives](#comparative-matrix)
+6. [At a glance](#comparative-matrix)
 7. [Installation & Prerequisites](#installation)
 8. [Quickstart & Headless CLI Usage](#quickstart)
 9. [Cross-Host Mutex (`SessionTorch`)](#session-torch)
@@ -168,22 +167,20 @@ sequenceDiagram
 ---
 
 <a id="comparative-matrix"></a>
-## Comparative Matrix vs. Alternatives
+## At a glance
 
-The architectural differences between `claude-bridge` and common implementation patterns:
-
-| Dimension / Invariant | `claude-bridge` | Ad-hoc `subprocess.Popen` | LangChain / CrewAI | Supervisord / PM2 | Pexpect / Tmux |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Zero External Deps (`INV-LOCAL-01`)** | **YES (0 deps)** | YES (0 deps) | NO (150+ deps) | NO (External binary) | NO (Native TTY dependency) |
-| **Inactivity Streaming (`INV-HEADLESS-02`)** | **YES (Adaptive)** | NO (Buffer deadlocks) | NO (Batch responses) | NO (Log capture only) | PARTIAL (Fragile regexes) |
-| **Automatic Fallback (`INV-HEADLESS-02`)** | **YES (Sonnet/Opus)** | NO (Crashes) | PARTIAL (Retry loop) | NO (Process restart loop) | NO (Terminal exit) |
-| **Cross-Host Mutex (`INV-TORCH-03`)** | **YES (`SessionTorch`)** | NO (None) | NO (None) | NO (Single host only) | NO (Single host only) |
-| **Process Singleton (`INV-SINGLE-04`)** | **YES (`ProcessLock`)** | NO (Race conditions) | NO (None) | YES (Process level only) | PARTIAL (Socket-based) |
-| **Restart Cooldown (`INV-SINGLE-04`)** | **YES (Exponential)** | NO (Loop crash) | NO (Restart storm) | PARTIAL (Static delay) | NO (None) |
-| **Challenge Gate (`INV-AUTH-05`)** | **YES (`SecurityChallenge`)**| NO (None) | NO (External auth) | NO (None) | NO (None) |
-| **Permission Profiles (`INV-PROFILE-06`)**| **YES (Reversible `.bak`)**| NO (Manual edits) | NO (Generic RBAC) | NO (None) | NO (None) |
-| **Cross-Platform OS Parity (`INV-PLATFORM-08`)**| **YES (Win/Lin/Mac)** | PARTIAL (Pipe differences)| YES (Cross-platform) | NO (POSIX only) | NO (POSIX only) |
-| **Formal Security SLA (`INV-SLA-10`)** | **YES (48h / 5d SLA)**| NO (Unmaintained) | PARTIAL (Vendor SLA) | NO (Community Best-Effort)| NO (Community) |
+| Dimension / Invariant | `claude-bridge` |
+| :--- | :---: |
+| **Zero External Deps (`INV-LOCAL-01`)** | **YES (0 deps)** |
+| **Inactivity Streaming (`INV-HEADLESS-02`)** | **YES (Adaptive)** |
+| **Automatic Fallback (`INV-HEADLESS-02`)** | **YES (Sonnet/Opus)** |
+| **Cross-Host Mutex (`INV-TORCH-03`)** | **YES (`SessionTorch`)** |
+| **Process Singleton (`INV-SINGLE-04`)** | **YES (`ProcessLock`)** |
+| **Restart Cooldown (`INV-SINGLE-04`)** | **YES (Exponential)** |
+| **Challenge Gate (`INV-AUTH-05`)** | **YES (`SecurityChallenge`)**|
+| **Permission Profiles (`INV-PROFILE-06`)**| **YES (Reversible `.bak`)**|
+| **Cross-Platform OS Parity (`INV-PLATFORM-08`)**| **YES (Win/Lin/Mac)** |
+| **Security response goal (`INV-SLA-10`)** | **YES (48h / 5d SLA)**|
 
 ---
 
