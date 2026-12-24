@@ -61,7 +61,7 @@ The architectural integrity and license governance of `claude-bridge` are verifi
 - **`INV-FAILCLOSED-07` Fail-Closed Error Boundaries:** Any configuration mismatch or subprocess crash aborts execution safely without leaving zombie child processes or dangling mutex locks.
 - **`INV-PLATFORM-08` Cross-Platform OS Parity:** Full functional parity across Linux (`fcntl`), Windows (`msvcrt`), and macOS.
 - **`INV-SYNC-09` Cloud-Sync & Lock Resilience:** Sidecar PID files avoid Windows byte-range locking collisions and accommodate cloud-synced profile paths.
-- **`INV-SLA-10` 48h Security & 5d Triage SLA:** Formal vulnerability response commitment backed by the `open201miles` security governance structure.
+- **`INV-SLA-10` 48h Security & 5d Triage SLA:** Targeted vulnerability response goal backed by the `open201miles` security governance structure.
 
 ---
 

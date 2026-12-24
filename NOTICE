@@ -41,7 +41,7 @@ The package is explicitly designed with the following invariants:
   * Cloud-Sync Safe Locks (INV-SYNC-09): Sidecar PID decoupled from locked
     database for cloud sync safety (shared folders, Syncthing).
   * Coordinated Disclosure SLA (INV-SLA-10): Documented 48-hour security
-    response and 5-day triage commitment.
+    response and 5-day triage goal.
 
 --------------------------------------------------------------------
 2. Statutory Disclaimer / Haftung (§ 521 BGB)

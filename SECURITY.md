@@ -1,5 +1,9 @@
 # Security Policy / Sicherheitsrichtlinie
 
+> **Response times:** This is a small open-source project. All response times named in this repository are goals, not commitments.
+>
+> **Antwortzeiten:** Dies ist ein kleines Open-Source-Projekt. Alle in diesem Repository genannten Antwortzeiten sind Ziele, keine Zusagen.
+
 [English](#english) · [Deutsch](#deutsch)
 
 ---
@@ -23,7 +27,7 @@ Please do **not** disclose vulnerabilities via public GitHub issues, discussions
    Navigate to [GitHub Security Advisories](https://github.com/open201miles/claude-bridge/security/advisories/new) (or open the **Security** tab -> **Report a vulnerability**).
 2. **Direct Security Contact (Fallback):**
    Send an advisory email to:
-   - `lukisch@users.noreply.github.com`
+   - `kontakt@lukas-geiger-ai.de`
 
 ### Response & Remediation SLA
 
@@ -63,7 +67,7 @@ Bitte veröffentlichen Sie Sicherheitslücken **nicht** über öffentliche GitHu
    Öffnen Sie [GitHub Security Advisories](https://github.com/open201miles/claude-bridge/security/advisories/new) (oder den Reiter **Security** -> **Report a vulnerability**).
 2. **Direkter Sicherheitskontakt (Fallback):**
    Senden Sie einen Sicherheitsbericht an:
-   - `lukisch@users.noreply.github.com`
+   - `kontakt@lukas-geiger-ai.de`
 
 ### Reaktions- und Behebungs-SLA
 
