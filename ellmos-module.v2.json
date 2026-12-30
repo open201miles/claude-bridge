@@ -1,0 +1,53 @@
+{
+  "schema": "ellmos.module.v2",
+  "id": "claude-bridge",
+  "display_name": "claude-bridge",
+  "version": "0.2.0",
+  "category": "connectors",
+  "kind": "library",
+  "status": "development",
+  "visibility": "public",
+  "description": "Reusable, BACH-independent primitives for driving the Claude Code CLI headlessly: a persistent-session subprocess wrapper, a cross-host mutex, a challenge/response gate, and named permission profiles.",
+  "provides": [
+    "connector.claude-code.cli-session",
+    "coordination.session-torch",
+    "security.challenge-response",
+    "claude-code.permission-profiles"
+  ],
+  "requires": [],
+  "optional": [],
+  "conflicts": [],
+  "surfaces": [
+    "library",
+    "cli"
+  ],
+  "entrypoints": {
+    "cli": "claude-bridge",
+    "library": "claude_bridge"
+  },
+  "state": {
+    "ownership": "module",
+    "location": "user-home"
+  },
+  "boundaries": {
+    "network": "none",
+    "data": "user-local",
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ]
+  },
+  "source_of_truth": {
+    "type": "git-repository",
+    "path": ".",
+    "repository": "https://github.com/open201miles/claude-bridge"
+  },
+  "adapters": [],
+  "provenance": {
+    "source": "BACH Claude Bridge Service",
+    "origin_path": "system/hub/_services/claude_bridge/ (+ hub/claude_bridge.py, hub/claude_permissions.py)",
+    "license": "MIT",
+    "extraction_date": "2026-08-18"
+  }
+}
